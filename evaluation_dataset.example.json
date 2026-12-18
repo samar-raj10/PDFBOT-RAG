@@ -1,0 +1,409 @@
+[
+  {
+    "id": "tl-001",
+    "question": "Which layer from the top is the transport layer, and where are its protocols implemented?",
+    "expected_answer": "The transport layer is the 4th layer from the top, and its protocols are implemented in the end systems rather than in the network routers.",
+    "relevant_contexts": [
+      "The transport layer is a 4th layer from the top.",
+      "The transport layer protocols are implemented in the end systems but not in the network routers."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-002",
+    "question": "What are the five categories of services provided by transport layer protocols?",
+    "expected_answer": "The five categories are end-to-end delivery, addressing, reliable delivery, flow control, and multiplexing.",
+    "relevant_contexts": [
+      "The services provided by the transport layer protocols can be divided into five categories: End-to-end delivery, Addressing, Reliable delivery, Flow control, Multiplexing"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-003",
+    "question": "How does the scope of services differ between the data link layer and the transport layer?",
+    "expected_answer": "The data link layer provides services within a single network and controls the physical layer, while the transport layer provides services across an internetwork made up of many networks and controls all the lower layers.",
+    "relevant_contexts": [
+      "The data link layer provides the services within a single network while the transport layer provides the services across an internetwork made up of many networks. The data link layer controls the physical layer while the transport layer controls all the lower layers."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-004",
+    "question": "What are the four aspects of reliable delivery at the transport layer?",
+    "expected_answer": "The four aspects of reliable delivery are error control, sequence control, loss control, and duplication control.",
+    "relevant_contexts": [
+      "The reliable delivery has four aspects: Error control, Sequence control, Loss control, Duplication control"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-005",
+    "question": "Why is error control at the data link layer insufficient for end-to-end reliability?",
+    "expected_answer": "The data link layer only ensures node-to-node error-free delivery between the beginning and end of a link. If an error is introduced inside one of the routers, the data link layer will not catch it.",
+    "relevant_contexts": [
+      "The data link layer also provides the error handling mechanism, but it ensures only node-to-node error-free delivery. However, node-to-node reliability does not ensure the end-to-end reliability.",
+      "If an error is introduced inside one of the routers, then this error will not be caught by the data link layer. It only detects those errors that have been introduced between the beginning and end of the link. Therefore, the transport layer performs the checking for the errors end-to-end to ensure that the packet has arrived correctly."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-006",
+    "question": "How do loss control and duplication control use sequence numbers?",
+    "expected_answer": "Sequence numbers assigned by the sender's transport layer allow the receiver to identify missing segments for loss control and to identify and discard duplicate segments for duplication control.",
+    "relevant_contexts": [
+      "On the sending end, all the fragments of transmission are given sequence numbers by a transport layer. These sequence numbers allow the receiver?s transport layer to identify the missing segment.",
+      "Sequence numbers are used to identify the lost packets; similarly, it allows the receiver to identify and discard duplicate segments."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-007",
+    "question": "What is the difference between upward multiplexing and downward multiplexing?",
+    "expected_answer": "Upward multiplexing means multiple transport layer connections use the same network connection to be more cost-effective. Downward multiplexing means one transport layer connection uses multiple network connections to split a connection among several paths and improve throughput when networks have low or slow capacity.",
+    "relevant_contexts": [
+      "Upward multiplexing: Upward multiplexing means multiple transport layer connections use the same network connection. To make more cost-effective, the transport layer sends several transmissions bound for the same destination along the same path; this is achieved through upward multiplexing.",
+      "Downward multiplexing: Downward multiplexing means one transport layer connection uses the multiple network connections. Downward multiplexing allows the transport layer to split a connection among several paths to improve the throughput. This type of multiplexing is used when networks have a low or slow capacity."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-008",
+    "question": "What is a TSAP in transport layer addressing?",
+    "expected_answer": "A TSAP (Transport Service access point) is a particular TS user of a specified station represented by a port variable.",
+    "relevant_contexts": [
+      "The port variable represents a particular TS user of a specified station known as a Transport Service access point (TSAP)."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-009",
+    "question": "Which services are given as examples of connection-oriented and connectionless transport services?",
+    "expected_answer": "Connection-oriented transport services include telnet, rlogin, and ftp, while connectionless transport services include broadcasting and tftp.",
+    "relevant_contexts": [
+      "Examples of services that use connection-oriented transport services are telnet, rlogin, and ftp.",
+      "Examples of applications that use connectionless transport services are broadcasting and tftp."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-010",
+    "question": "How does orderly release in TCP/IP differ from connection-oriented protocols in the OSI protocol suite?",
+    "expected_answer": "TCP/IP supports orderly release (sending any remaining data in the buffer before terminating) via a three-way handshake, whereas OSI connection-oriented protocols do not support orderly release and leave handshake handling to applications.",
+    "relevant_contexts": [
+      "TCP/IP is also a connection-oriented transport with orderly release. With orderly release, any data remaining in the buffer is sent before the connection is terminated. The release is accomplished in a three-way handshake between client and server processes. The connection-oriented protocols in the OSI protocol suite, on the other hand, do not support orderly release. Applications perform any handshake necessary for ensuring orderly release."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-011",
+    "question": "How do TCP and UDP compare in terms of speed, reliability, and header size in the comparison table?",
+    "expected_answer": "TCP is slow, reliable, and has a 20-byte header size. UDP has high speed, is unreliable, and has an 8-byte header size.",
+    "relevant_contexts": [
+      "Speed | slow | high",
+      "Reliability | It is a reliable protocol. | It is an unreliable protocol.",
+      "Header size | 20 bytes | 8 bytes"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-012",
+    "question": "Which two protocols are designed for noiseless channels, and which three are designed for noisy channels?",
+    "expected_answer": "For noiseless channels: Simplest Protocol and Stop-and-Wait Protocol. For noisy channels: Stop-and-Wait ARQ, Go-Back-N ARQ, and Selective-Repeat ARQ.",
+    "relevant_contexts": [
+      "Two protocols for noiseless channels: 1. Simplest Protocol 2. Stop-and-Wait Protocol",
+      "Protocols for noisy channels: 1. Stop-and-Wait ARQ 2. Go-Back-N ARQ 3. Selective-Repeat ARQ"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-013",
+    "question": "What are the main characteristics of the Simplest Protocol?",
+    "expected_answer": "It has no flow or error control and is a unidirectional protocol where data frames travel only from sender to receiver.",
+    "relevant_contexts": [
+      "It has no flow or error control. It is a unidirectional protocol in which data frames are traveling in only one direction-from the sender to receiver."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-014",
+    "question": "What components make up Stop-and-Wait ARQ according to the document?",
+    "expected_answer": "Stop-and-Wait ARQ consists of Stop-and-Wait plus a timeout timer and a sequence number.",
+    "relevant_contexts": [
+      "Stop-and-Wait ARQ = Stop-and-Wait + Timeout Timer + Sequence number"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-015",
+    "question": "In Go-Back-N ARQ, if the sender's window size is 4, what are the sequence numbers and how many bits are needed?",
+    "expected_answer": "The sequence numbers are 0, 1, 2, 3, repeating (0,1,2,3,0,1,2,3,...), requiring 2 bits to generate the binary sequence 00, 01, 10, 11.",
+    "relevant_contexts": [
+      "If the size of the sender's window is 4 then the sequence number will be 0,1,2,3,0,1,2,3,0,1,2, and so on.",
+      "The number of bits in the sequence number is 2 to generate the binary sequence 00,01,10,11."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-016",
+    "question": "In Go-Back-N ARQ, what is the receiver's window size, and how does it handle corrupted or out-of-order frames?",
+    "expected_answer": "The receiver's window size is always 1, and it simply discards both corrupted frames and out-of-order frames.",
+    "relevant_contexts": [
+      "In Go-Back-N, N determines the sender's window size, and the size of the receiver's window is always 1.",
+      "It does not consider the corrupted frames and simply discards them.",
+      "It does not accept the frames which are out of order and discards them."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-017",
+    "question": "In Example 1 of Go-Back-N ARQ (GB4), if every 6th packet transmitted is lost and 10 packets must be sent, how many total transmissions are required?",
+    "expected_answer": "A total of 17 transmissions are required.",
+    "relevant_contexts": [
+      "Example 1: In GB4, if every 6^{th} packet being transmitted is lost and if we have to spend 10 packets then how many transmissions are required?",
+      "We conclude from the above figure that total 17 transmissions are required."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-018",
+    "question": "What is the formula for the sender's and receiver's window size in Selective Repeat ARQ?",
+    "expected_answer": "Both the sender's and receiver's window sizes are 2^(m-1), where m is the number of bits used in the packet header for the sequence number.",
+    "relevant_contexts": [
+      "The size of the sender's window is 2^(m-1), where m is the number of bits used in the header of the packet to express the packet's sequence number. The window size of the receiver is the same as that of the sender i.e. 2^(m-1)."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-019",
+    "question": "What are the two minor drawbacks of Selective Repeat ARQ mentioned in the PDF?",
+    "expected_answer": "The two minor drawbacks are searching at the sender's end (to find the lost frame for which a NACK was received) and sorting at the receiver's end (to reorder buffered frames using sequence numbers).",
+    "relevant_contexts": [
+      "So searching at the sender's end and sorting at the receiver's are two minor drawbacks of the selective repeat ARQ."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-020",
+    "question": "Under what network conditions should you choose Go-Back-N versus Selective Repeat ARQ?",
+    "expected_answer": "Choose Go-Back-N if the bandwidth-delay product is large, reliability is good, and delay is low. Choose Selective Repeat if the bandwidth-delay product is small, the network is not very reliable, or the network creates long delays.",
+    "relevant_contexts": [
+      "We can conclude that if the bandwidth-delay product of the network is large, the reliability is good, and the delay is low, we should choose the Go-Back-N protocol to use more of the network capacity. On the other hand, if the bandwidth-delay product is small, or the network is not very reliable, or the network creates long delays, we need to use Selective-Repeat."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-021",
+    "question": "What is piggybacking, and what are its main advantage and disadvantages?",
+    "expected_answer": "Piggybacking is the method of delaying an acknowledgment so it can be attached to an outgoing data frame. Its advantage is efficient use of available channel bandwidth; its disadvantages are potential data retransmission if the delayed acknowledgment isn't received within a fixed time, and additional implementation complexity.",
+    "relevant_contexts": [
+      "This process of delaying acknowledgment so that it can be attached to the outgoing frame is called piggybacking.",
+      "Advantages of Piggybacking: 1. The available channel bandwidth is used efficiently.",
+      "Disadvantages of Piggybacking: 1. As there is delayed transmission of acknowledgment so if the acknowledgment is not received within the fixed time then the sender has to retransmit the data. 2. There is additional complexity for implementing this method."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-022",
+    "question": "What four fields are present in the UDP user datagram header, and how many bits is each?",
+    "expected_answer": "The four fields are Source port address (16 bits), Destination port address (16 bits), Total length (16 bits), and Checksum (16 bits).",
+    "relevant_contexts": [
+      "Source port address: It defines the address of the application process that has delivered a message. The source port address is of 16 bits address.",
+      "Destination port address: It defines the address of the application process that will receive the message. The destination port address is of a 16-bit address.",
+      "Total length: It defines the total length of the user datagram in bytes. It is a 16-bit field.",
+      "Checksum: The checksum is a 16-bit field which is used in error detection."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-023",
+    "question": "Which well-known UDP ports are used for DNS (Nameserver), TFTP, NTP, and SNMP?",
+    "expected_answer": "Nameserver (DNS) uses port 53, TFTP uses port 69, NTP uses port 123, and SNMP uses port 161 (with port 162 for SNMP trap).",
+    "relevant_contexts": [
+      "53 | Nameserver | Domain Name Service",
+      "69 | TFTP | Trivial File Transfer Protocol",
+      "123 | NTP | Network Time Protocol",
+      "161 | SNMP | Simple Network Management Protocol",
+      "162 | SNMP | Simple Network Management Protocol (trap)"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-024",
+    "question": "What error control and flow control mechanisms does UDP provide?",
+    "expected_answer": "UDP provides no flow control mechanism (no window mechanism) and no error control mechanism except for a checksum.",
+    "relevant_contexts": [
+      "It does not provide any flow control mechanism and hence there is no window mechanism. Due to which the receiver may overflow with the incoming messages.",
+      "No error control mechanism is provided by UDP except checksum. Due to which the sender does not know if any message is has been lost or duplicated."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-025",
+    "question": "How are queues used in UDP when a process is running versus when it terminates?",
+    "expected_answer": "In UDP, incoming queues are used for receiving messages and outgoing queues are used for sending messages associated with ports. They function while the process is running and are destroyed when the process terminates.",
+    "relevant_contexts": [
+      "The incoming queue is mainly used for receiving the messages, while the outgoing queue is mainly used for sending the messages. Queue mainly functions at the time when the process is in a running state when the process terminates, then the queue gets destroyed at the same time."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-026",
+    "question": "What are the three types of locations inside a TCP sending buffer?",
+    "expected_answer": "Empty locations, locations containing bytes that have been sent but not yet acknowledged, and locations containing bytes that are to be sent by the sending TCP.",
+    "relevant_contexts": [
+      "The buffer has three types of locations, which are as follows: Empty Locations. Locations that contain the bytes which have been sent, but not acknowledged. These bytes are kept in the buffer till an acknowledgment is received. The location that contains the bytes which are to be sent by the sending TCP"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-027",
+    "question": "What is the range of the TCP segment header length and what values does the 4-bit HLEN field hold?",
+    "expected_answer": "The TCP header ranges from 20 to 60 bytes (up to 40 bytes for options). The 4-bit HLEN field counts the number of 4-byte words, holding values from 5 (for 20 bytes) to 15 (for 60 bytes).",
+    "relevant_contexts": [
+      "The header of a TCP segment can range from 20-60 bytes. 40 bytes are for options. If there are no options, a header is 20 bytes else it can be of upmost 60 bytes.",
+      "This is a 4-bit field that indicates the length of the TCP header by a number of 4-byte words in the header, i.e if the header is 20 bytes(min length of TCP header), then this field will hold 5 (because 5\\times4=20) and the maximum length: 60 bytes, then it'll hold the value 15 (because 15\\times4 =60). Hence, the value of this field is always between 5 and 15."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-028",
+    "question": "What are the six 1-bit control flags in the TCP header and their functions?",
+    "expected_answer": "URG (urgent pointer is valid), ACK (acknowledgement number is valid), PSH (request for push), RST (reset the connection), SYN (synchronize sequence numbers), and FIN (terminate the connection).",
+    "relevant_contexts": [
+      "URG: Urgent pointer is valid",
+      "ACK: Acknowledgement number is valid(used in case of cumulative acknowledgement)",
+      "PSH: Request for push",
+      "RST: Reset the connection",
+      "SYN: Synchronize sequence numbers",
+      "FIN: Terminate the connection"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-029",
+    "question": "What are the three steps of a TCP connection 3-way handshake?",
+    "expected_answer": "Step 1: The client sends a SYN segment to request a connection and synchronize sequence numbers. Step 2: The server responds with a SYN-ACK segment acknowledging the request and providing its sequence number. Step 3: The client sends an ACK segment in response, establishing the connection.",
+    "relevant_contexts": [
+      "Step 1: SYN — SYN is a segment sent by the client to the server. It acts as a connection request between the client and server.",
+      "Step 2: SYN-ACK — It is an SYN-ACK segment or an SYN + ACK segment sent by the server.",
+      "Step 3: ACK — ACK (Acknowledgment) is the last step before establishing a successful TCP connection between the client and server."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-030",
+    "question": "In the TCP state transition diagram, what is the normal sequence of states for a client doing an active open versus a server doing a passive open?",
+    "expected_answer": "A client goes from CLOSED to SYN_SENT to ESTABLISHED. A server goes from CLOSED to LISTEN to SYN_RCVD to ESTABLISHED.",
+    "relevant_contexts": [
+      "Thus when a client does an active open, it goes from the CLOSED state, to SYN_SENT, and then to ESTABLISHED. The server carrying out a passive open goes from the CLOSED state, to LISTEN, SYN_RCVD, and then to ESTABLISHED."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-031",
+    "question": "What are the three windows used in a TCP connection, and which ones are configurable?",
+    "expected_answer": "The three windows are Receive Window (RWIN), Send Window (SWIN), and Congestion Window (CWIN). RWIN and SWIN are configurable on the host, while CWIN is dynamic and cannot be configured.",
+    "relevant_contexts": [
+      "There are three TCP windows used in a TCP connection: Receive Window (RWIN), Send Window (SWIN), Congestion Window (CWIN)",
+      "The RWIN and SWIN are configurable values on the host, while the CWIN is dynamic and can't be configured."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-032",
+    "question": "What is the maximum size of the TCP receiver window in bytes and why?",
+    "expected_answer": "The maximum size is 65,535 bytes because the window size field length is 16 bits.",
+    "relevant_contexts": [
+      "The length of the window size is 16 bits, which means that the maximum size of the window is 65,535 bytes."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-033",
+    "question": "In the sliding window example, if Device-A wants to send 300,000 bytes in 1,500-byte frames and Device-B's receiver window is 60,000 bytes, how many packets can Device-A send without an acknowledgment and how many acknowledgments are needed in total?",
+    "expected_answer": "Device-A can send up to 40 packets without waiting for an acknowledgment, and must wait for 5 acknowledgment messages in total to complete the transmission.",
+    "relevant_contexts": [
+      "Device-A wants to send 300000 bytes of data to Device-B. Firstly, TCP breaks the data into small frames of size 1500 bytes each. Hence, there are 200 packets in total. In the beginning, let's assume Device-B notifies the available receiver window to Device-A, which is 60000 bytes.",
+      "Now Device-A can send up to 40 packets (1500*40=60000) without waiting for an acknowledgment. Therefore, Device-A has to wait for five acknowledgment messages to complete the whole transmission."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-034",
+    "question": "What are the three phases of TCP congestion control, and what is the typical value of SSTHRESH?",
+    "expected_answer": "The three phases are Slow Start, Congestion Avoidance, and Congestion Detection. In most implementations, the slow start threshold (SSTHRESH) is 65,535 bytes.",
+    "relevant_contexts": [
+      "There are three phases that TCP uses for congestion control: slow start, congestion avoidance, and congestion detection:",
+      "In most implementations, the value of the slow start threshold is 65,535 bytes."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-035",
+    "question": "In TCP congestion detection, how does the protocol respond to a timeout versus receiving three duplicate acknowledgments?",
+    "expected_answer": "In the case of a timeout, TCP starts a new slow start phase. When three duplicate acknowledgments are received, it begins a new congestion avoidance phase.",
+    "relevant_contexts": [
+      "In the case of timeout, we start a new slow start phase. To handle the second situation, we begin a new congestion avoidance phase."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-036",
+    "question": "What are the formulas and default weights used to calculate Smoothed RTT (RTTs) and Deviated RTT (RTTd)?",
+    "expected_answer": "After the first measurement, RTTs = RTTm and RTTd = RTTm/2. After each subsequent measurement, RTTs = (1 - t)*RTTs + t*RTTm (default t = 1/8) and RTTd = (1 - k)*RTTd + k*(RTTm - RTTs) (default k = 1/4).",
+    "relevant_contexts": [
+      "After the first measurement -> RTTs=RTTm",
+      "After each measurement -> RTTs Ts=(1-t)*RTTs+t*RTTm Note: t=1/8 (default if not given)",
+      "After the first measurement -> RTTd=RTTm/2",
+      "After each measurement -> Td=(1-k)*RTTd+k*(RTTm-RTTs) Note: k=1/4 (default if not given)"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-037",
+    "question": "How does the TCP Keep Alive Timer determine that a client is down?",
+    "expected_answer": "The keepalive timeout is usually 2 hours. If the server does not hear from the client after 2 hours, it sends a probe segment; if there is no response after 10 probes spaced 75 seconds apart, it assumes the client is down and terminates the connection.",
+    "relevant_contexts": [
+      "The time-out is usually 2 hours. If the server does not hear from the client after 2 hours, it sends a probe segment. If there is no response after 10 probes, each of which is 75 s apart, it assumes that the client is down and terminates the connection."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-038",
+    "question": "What is the purpose of the TCP Time Wait (quiet) timer, and how long is it usually set?",
+    "expected_answer": "It prevents a just-closed port from reopening too quickly and receiving delayed datagrams still in the network. It is usually set to twice the maximum segment lifetime (2MSL).",
+    "relevant_contexts": [
+      "The quiet timer is intended to prevent the just-closed port from reopening again quickly and receiving these last datagrams.",
+      "The quiet timer is usually set to twice the maximum segment lifetime (the same value as the Time-To-Live field in an IP header), ensuring that all segments still heading for the port have been discarded."
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "tl-039",
+    "question": "How does QUIC improve upon TCP's 3-way handshake latency in modern web browsers?",
+    "expected_answer": "answer is not available in the context",
+    "relevant_contexts": [],
+    "should_abstain": true
+  },
+  {
+    "id": "tl-040",
+    "question": "What are the differences between TCP Reno, TCP Tahoe, and TCP Cubic congestion control algorithms?",
+    "expected_answer": "answer is not available in the context",
+    "relevant_contexts": [],
+    "should_abstain": true
+  },
+  {
+    "id": "tl-041",
+    "question": "Which port number does HTTPS use for encrypted web traffic?",
+    "expected_answer": "answer is not available in the context",
+    "relevant_contexts": [],
+    "should_abstain": true
+  },
+  {
+    "id": "tl-042",
+    "question": "What is the exact RFC number that originally standardized the User Datagram Protocol (UDP)?",
+    "expected_answer": "answer is not available in the context",
+    "relevant_contexts": [],
+    "should_abstain": true
+  }
+]

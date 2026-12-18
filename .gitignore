@@ -1,0 +1,23 @@
+# Python environments and generated files
+/.venv/
+/venv/
+/env/
+/ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# Local secrets
+.env
+.env.*
+!.env.example
+/.streamlit/secrets.toml
+/.streamlit/credentials.toml
+
+# Local RAG and evaluation artifacts
+/faiss.index/
+/rag_evaluation_results.json
