@@ -20,6 +20,7 @@ import app as rag_app
 from dotenv import load_dotenv
 from google.api_core.exceptions import ResourceExhausted
 from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
@@ -29,6 +30,7 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 GENERATION_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_OUTPUT = "rag_evaluation_results.json"
+HYBRID_DEFAULT_OUTPUT = "rag_hybrid_evaluation_results.json"
 MAX_BATCH_SIZE = 10
 DEFAULT_BATCH_DELAY_SECONDS = 5.0
 DEFAULT_QUESTION_DELAY_SECONDS = 5.0
@@ -341,8 +343,25 @@ def main() -> None:
     )
     parser.add_argument("--pdf", action="append", required=True, help="PDF path; repeat for multiple files.")
     parser.add_argument("--dataset", required=True, help="JSON evaluation dataset.")
-    parser.add_argument("--output", default=DEFAULT_OUTPUT, help=f"Combined JSON report (default: {DEFAULT_OUTPUT}).")
-    parser.add_argument("--k", type=int, default=4, help="Number of FAISS results to retrieve (default: 4).")
+    parser.add_argument(
+        "--retrieval-mode",
+        choices=("dense", "hybrid"),
+        default="dense",
+        help="Retrieval strategy to evaluate (default: dense).",
+    )
+    parser.add_argument(
+        "--output",
+        help=(
+            "Combined JSON report path (defaults to rag_evaluation_results.json "
+            "for dense or rag_hybrid_evaluation_results.json for hybrid)."
+        ),
+    )
+    parser.add_argument(
+        "--k",
+        type=int,
+        default=4,
+        help="Number of context chunks to retrieve (default: 4).",
+    )
     parser.add_argument(
         "--batch-size",
         type=int,
@@ -392,7 +411,20 @@ def main() -> None:
     dataset_path = Path(args.dataset)
     if not dataset_path.is_file():
         parser.error(f"Dataset file not found: {dataset_path}")
-    output_path = Path(args.output)
+    default_output = (
+        HYBRID_DEFAULT_OUTPUT
+        if args.retrieval_mode == "hybrid"
+        else DEFAULT_OUTPUT
+    )
+    output_path = Path(args.output or default_output)
+    if (
+        args.retrieval_mode == "hybrid"
+        and output_path.resolve() == Path(DEFAULT_OUTPUT).resolve()
+    ):
+        parser.error(
+            "Hybrid evaluation cannot overwrite the dense baseline report; "
+            "choose a different --output path."
+        )
     try:
         examples = _load_dataset(dataset_path)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
@@ -428,18 +460,29 @@ def main() -> None:
     except OSError as exc:
         parser.error(f"Could not fingerprint evaluation inputs: {exc}")
 
-    architecture = {
+    architecture: dict[str, Any] = {
         "chunker": "RecursiveCharacterTextSplitter",
         "chunk_size": 1000,
         "chunk_overlap": 100,
         "embedding_model": EMBEDDING_MODEL,
         "vector_store": "FAISS",
-        "retrieval": "similarity_search",
+        "retrieval": (
+            "similarity_search"
+            if args.retrieval_mode == "dense"
+            else "EnsembleRetriever_weighted_reciprocal_rank_fusion"
+        ),
         "generation_model": GENERATION_MODEL,
         "generation_temperature": 0.3,
         "top_k": args.k,
         "relevance_threshold": args.relevance_threshold,
     }
+    if args.retrieval_mode == "hybrid":
+        architecture.update({
+            "retrieval_mode": "hybrid",
+            "bm25_weight": rag_app.BM25_WEIGHT,
+            "dense_weight": rag_app.DENSE_WEIGHT,
+            "candidate_k": args.k,
+        })
     signature_data = {
         "inputs": input_manifest,
         "architecture": architecture,
@@ -480,7 +523,20 @@ def main() -> None:
                     "Precision@k, recall@k, hit@k, MRR@k, and binary nDCG@k use that "
                     "lexical evidence-match rule."
                 ),
-                "faiss_score": "Raw FAISS L2 distance; lower is closer, not a probability.",
+                **(
+                    {
+                        "faiss_score": (
+                            "Raw FAISS L2 distance; lower is closer, not a probability."
+                        )
+                    }
+                    if args.retrieval_mode == "dense"
+                    else {
+                        "hybrid_retrieval_score": (
+                            "EnsembleRetriever returns fused rank order, not a per-document "
+                            "score; retrieved_contexts.score is null."
+                        )
+                    }
+                ),
                 "answer_metrics": (
                     "Exact match and token precision/recall/F1 compare generated and expected "
                     "answers after lowercase alphanumeric tokenization."
@@ -593,6 +649,23 @@ def main() -> None:
             lambda: FAISS.from_texts(chunks, embedding=embeddings),
             "building the FAISS index",
         )
+        hybrid_retriever = None
+        if args.retrieval_mode == "hybrid":
+            vector_retriever = vector_store.as_retriever(
+                search_kwargs={"k": args.k}
+            )
+            bm25_documents = [
+                Document(page_content=chunk, metadata={"chunk_id": chunk_id})
+                for chunk_id, chunk in enumerate(chunks)
+            ]
+            bm25_retriever = rag_app.create_bm25_retriever(
+                bm25_documents,
+                k=args.k,
+            )
+            hybrid_retriever = rag_app.build_hybrid_retriever(
+                vector_retriever,
+                bm25_retriever,
+            )
         report["index_build_seconds"] = time.perf_counter() - build_started
         chain = rag_app.get_conversation("Google AI", vectorstore=vector_store, api_key=api_key)
         if chain is None:
@@ -611,12 +684,32 @@ def main() -> None:
                 example = examples[index]
                 question = example["question"]
                 query_started = time.perf_counter()
-                retrieved = _with_rate_limit_retries(
-                    lambda: vector_store.similarity_search_with_score(question, k=args.k),
-                    f"retrieving question {index + 1}",
-                )
+                if args.retrieval_mode == "hybrid":
+                    if hybrid_retriever is None:
+                        raise RuntimeError(
+                            "Hybrid retrieval was selected but the retriever was not built."
+                        )
+                    retriever = hybrid_retriever
+                    documents = _with_rate_limit_retries(
+                        lambda: rag_app.retrieve_context_documents(
+                            retriever,
+                            question,
+                            limit=args.k,
+                        ),
+                        f"retrieving question {index + 1}",
+                    )
+                    retrieval_scores = [None] * len(documents)
+                else:
+                    retrieved = _with_rate_limit_retries(
+                        lambda: vector_store.similarity_search_with_score(
+                            question,
+                            k=args.k,
+                        ),
+                        f"retrieving question {index + 1}",
+                    )
+                    documents = [item[0] for item in retrieved]
+                    retrieval_scores = [item[1] for item in retrieved]
                 retrieval_seconds = time.perf_counter() - query_started
-                documents = [item[0] for item in retrieved]
 
                 generation_started = time.perf_counter()
                 answer = _with_rate_limit_retries(
@@ -669,11 +762,14 @@ def main() -> None:
                     "retrieved_contexts": [
                         {
                             "rank": rank,
-                            "score": float(score),
+                            "score": float(score) if score is not None else None,
                             "text": document.page_content,
                             "metadata": document.metadata,
                         }
-                        for rank, (document, score) in enumerate(retrieved, start=1)
+                        for rank, (document, score) in enumerate(
+                            zip(documents, retrieval_scores),
+                            start=1,
+                        )
                     ],
                 })
                 save_progress(batch_number)

@@ -185,6 +185,100 @@ class EvaluationMetricTests(unittest.TestCase):
             [2.0],
             )
 
+    def test_hybrid_evaluation_uses_separate_default_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pdf_path = root / "input.pdf"
+            dataset_path = root / "dataset.json"
+            baseline_path = root / "rag_evaluation_results.json"
+            hybrid_path = root / "rag_hybrid_evaluation_results.json"
+            pdf_path.write_bytes(b"mock pdf bytes")
+            dataset_path.write_text(json.dumps([
+                {
+                    "question": "Where is the evidence?",
+                    "expected_answer": "supported answer",
+                    "relevant_contexts": ["supporting evidence"],
+                },
+            ]), encoding="utf-8")
+            baseline_path.write_text("baseline report stays untouched", encoding="utf-8")
+
+            document = SimpleNamespace(
+                page_content="supporting evidence",
+                metadata={"chunk_id": 0},
+            )
+            vector_store = Mock()
+            vector_retriever = Mock()
+            bm25_retriever = Mock()
+            hybrid_retriever = Mock()
+            chain = Mock()
+            chain.invoke.return_value = "supported answer"
+            command_args = [
+                "evaluate_rag.py",
+                "--pdf", str(pdf_path),
+                "--dataset", str(dataset_path),
+                "--retrieval-mode", "hybrid",
+                "--batch-delay-seconds", "0",
+                "--question-delay-seconds", "0",
+            ]
+
+            with (
+                patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}),
+                patch.object(evaluator, "DEFAULT_OUTPUT", str(baseline_path)),
+                patch.object(evaluator, "HYBRID_DEFAULT_OUTPUT", str(hybrid_path)),
+                patch.object(rag_app, "get_pdf_text", return_value="corpus text"),
+                patch.object(rag_app, "get_text_chunks", return_value=["chunk"]),
+                patch.object(
+                    evaluator,
+                    "GoogleGenerativeAIEmbeddings",
+                    return_value=object(),
+                ),
+                patch.object(FAISS, "from_texts", return_value=vector_store),
+                patch.object(
+                    vector_store,
+                    "as_retriever",
+                    return_value=vector_retriever,
+                ),
+                patch.object(
+                    rag_app,
+                    "create_bm25_retriever",
+                    return_value=bm25_retriever,
+                ) as create_bm25,
+                patch.object(
+                    rag_app,
+                    "build_hybrid_retriever",
+                    return_value=hybrid_retriever,
+                ) as build_hybrid,
+                patch.object(
+                    rag_app,
+                    "retrieve_context_documents",
+                    return_value=[document],
+                ) as retrieve_contexts,
+                patch.object(rag_app, "get_conversation", return_value=chain),
+                patch.object(sys, "argv", command_args),
+            ):
+                evaluator.main()
+
+            report = json.loads(hybrid_path.read_text(encoding="utf-8"))
+            self.assertEqual(baseline_path.read_text(encoding="utf-8"), "baseline report stays untouched")
+            self.assertEqual(report["status"], "completed")
+            self.assertEqual(
+                report["architecture"]["retrieval_mode"],
+                "hybrid",
+            )
+            self.assertEqual(
+                report["architecture"]["retrieval"],
+                "EnsembleRetriever_weighted_reciprocal_rank_fusion",
+            )
+            self.assertIsNone(report["cases"][0]["retrieved_contexts"][0]["score"])
+            create_bm25.assert_called_once()
+            self.assertEqual(create_bm25.call_args.kwargs["k"], 4)
+            build_hybrid.assert_called_once_with(vector_retriever, bm25_retriever)
+            retrieve_contexts.assert_called_once_with(
+                hybrid_retriever,
+                "Where is the evidence?",
+                limit=4,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

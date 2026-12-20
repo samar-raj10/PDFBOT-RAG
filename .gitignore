@@ -20,4 +20,7 @@ __pycache__/
 
 # Local RAG and evaluation artifacts
 /faiss.index/
+/bm25_documents.json
+/rag_index_manifest.json
 /rag_evaluation_results.json
+/rag_hybrid_evaluation_results.json
